@@ -13,6 +13,3 @@
 ## 特色
 - **真實大樓搖擺物理**：堆偏會讓整棟大樓晃動增加緊張感，PERFECT 完美對齊可瞬間穩住塔身並觸發跳傘居民與連擊加成。
 - **獨立音樂與音效開關**：支援背景音樂 🎵 與音效 🔊 分開切換，並自動同步最高人口紀錄至 Game Center。
-
-## 發布到 GitHub Pages
-建立 Public Repository **`city-bloxx`**，上傳資料夾內全部 7 個檔案，於 `Settings → Pages` 選取 `main` 與 `/ (root)` 儲存即可。
