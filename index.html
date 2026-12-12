@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="City Bloxx" />
+  <meta name="theme-color" content="#0e2240" />
+  <title>City Bloxx 摩天蓋大樓</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div id="app" class="app">
+    <!-- Full-screen 2D Canvas for Building Mode -->
+    <canvas id="gameCanvas" class="game-canvas" aria-label="City Bloxx 蓋大樓畫面"></canvas>
+
+    <!-- In-Game Top HUD -->
+    <header id="hud" class="hud hidden">
+      <div class="hud-left">
+        <button id="btnExitBuild" class="icon-btn" type="button" aria-label="返回選單" title="返回">‹</button>
+        <div class="hud-stat">
+          <div class="hud-label">樓層</div>
+          <div id="floorVal" class="hud-num">0</div>
+        </div>
+        <div class="hud-stat">
+          <div class="hud-label">人口</div>
+          <div id="popVal" class="hud-num accent">0</div>
+        </div>
+      </div>
+
+      <div class="hud-right">
+        <div id="heartsEl" class="hearts" aria-label="剩餘機會">❤️❤️❤️</div>
+        <button id="btnMusic" class="icon-btn" type="button" aria-label="背景音樂開關" title="背景音樂">🎵</button>
+        <button id="btnSfx" class="icon-btn" type="button" aria-label="音效開關" title="音效">🔊</button>
+      </div>
+    </header>
+
+    <!-- Building Target Progress Bar (City Mode only) -->
+    <div id="targetBarWrap" class="target-bar-wrap hidden">
+      <span id="targetTag" class="target-tag">🟦 住宅大樓</span>
+      <div class="target-track">
+        <div id="targetFill" class="target-fill"></div>
+      </div>
+      <span id="targetText" class="target-text">0/10</span>
+    </div>
+
+    <!-- Combo Callout -->
+    <div id="comboToast" class="combo-toast" aria-live="polite"></div>
+
+    <!-- Tap Hint -->
+    <div id="tapHint" class="tap-hint hidden">點擊螢幕放下樓層</div>
+
+    <!-- Title Screen Overlay -->
+    <div id="menuOverlay" class="overlay">
+      <div class="panel menu-panel">
+        <div class="top-audio-row">
+          <span class="badge">CLASSIC SKYSCRAPER</span>
+          <div class="mini-audio">
+            <button id="btnMusicMenu" class="icon-btn sm" type="button" title="背景音樂">🎵</button>
+            <button id="btnSfxMenu" class="icon-btn sm" type="button" title="音效">🔊</button>
+          </div>
+        </div>
+        <h1 class="title">CITY BLOXX</h1>
+        <p class="subtitle">摩天蓋大樓・吊車精準擺盪 × 打造繁華都市</p>
+
+        <div class="record-strip">
+          <div class="record-pill">
+            <span class="rec-lbl">⚡ 無盡最高</span>
+            <span id="menuQuickBest" class="rec-val">0 人</span>
+          </div>
+          <div class="record-pill">
+            <span class="rec-lbl">🏙️ 城市總人口</span>
+            <span id="menuCityPop" class="rec-val accent">0 人</span>
+          </div>
+        </div>
+
+        <div class="mode-buttons">
+          <button id="btnQuickMode" class="mode-btn primary" type="button">
+            <span class="mode-ico">⚡</span>
+            <span class="mode-info">
+              <strong>快速蓋樓（無盡模式）</strong>
+              <small>從街道一路蓋上外太空・挑戰最高層數</small>
+            </span>
+          </button>
+          <button id="btnCityMode" class="mode-btn city" type="button">
+            <span class="mode-ico">🏙️</span>
+            <span class="mode-info">
+              <strong>打造城市（5×5 地圖模式）</strong>
+              <small>規劃藍紅綠金摩天樓・解鎖相鄰加成衝人口</small>
+            </span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 5x5 City Map Screen Overlay -->
+    <div id="cityOverlay" class="overlay city-overlay hidden">
+      <div class="city-shell">
+        <header class="city-header">
+          <button id="btnCityBack" class="icon-btn" type="button" aria-label="回主畫面">‹</button>
+          <div class="city-title-wrap">
+            <h2>🏙️ 我的摩天城市</h2>
+            <div class="city-pop-line">總人口 <strong id="cityTotalPop">0</strong> 人・已建 <span id="cityCount">0</span>/25 棟</div>
+          </div>
+          <div class="mini-audio">
+            <button id="btnMusicCity" class="icon-btn sm" type="button" title="背景音樂">🎵</button>
+            <button id="btnSfxCity" class="icon-btn sm" type="button" title="音效">🔊</button>
+          </div>
+        </header>
+
+        <!-- Tier Legend -->
+        <div class="legend-bar">
+          <span class="leg blue">🟦 10層</span>
+          <span class="leg red">🟥 15層(鄰藍)</span>
+          <span class="leg green">🟩 20層(鄰藍紅)</span>
+          <span class="leg gold">🟨 25層(全鄰)</span>
+        </div>
+
+        <!-- 5x5 Grid -->
+        <div id="cityGrid" class="city-grid" aria-label="5乘5城市地圖"></div>
+
+        <!-- Selected Cell Action Drawer -->
+        <div id="cellDrawer" class="cell-drawer">
+          <div id="drawerPrompt" class="drawer-prompt">點擊上方任一塊空地開始蓋樓，或點擊大樓拆除升級！</div>
+          <div id="drawerBuildOpts" class="drawer-opts hidden"></div>
+          <div id="drawerInspect" class="drawer-inspect hidden">
+            <div id="inspectInfo" class="inspect-info"></div>
+            <div class="inspect-actions">
+              <button id="btnRebuildPlot" class="small-btn primary-sm" type="button">🔨 拆除重蓋</button>
+              <button id="btnCloseInspect" class="small-btn ghost-sm" type="button">取消</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Build Result Overlay (Quick GameOver or City Building Complete/Failed) -->
+    <div id="resultOverlay" class="overlay hidden">
+      <div class="panel result-panel">
+        <div id="resBadge" class="badge">BUILDING COMPLETE</div>
+        <h2 id="resTitle" class="title sm">🎉 大樓竣工！</h2>
+        <p id="resDesc" class="subtitle"></p>
+
+        <div class="result-stats">
+          <div class="stat-card">
+            <div class="stat-k">完成樓層</div>
+            <div id="resFloors" class="stat-v">0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-k">進駐人口</div>
+            <div id="resPop" class="stat-v accent">0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-k">最高連擊</div>
+            <div id="resCombo" class="stat-v">×0</div>
+          </div>
+        </div>
+
+        <div class="result-actions">
+          <button id="btnResPrimary" class="action-btn primary" type="button">再蓋一次</button>
+          <button id="btnResSecondary" class="action-btn ghost" type="button">返回主選單</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="./audio.js"></script>
+  <script src="./game.js"></script>
+</body>
+</html>

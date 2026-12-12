@@ -1,0 +1,18 @@
+{
+  "name": "City Bloxx 摩天蓋大樓",
+  "short_name": "City Bloxx",
+  "description": "經典吊車擺盪蓋大樓＋5×5 城市地圖規劃遊戲，支援快速無盡模式與城市建設模式",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0e2240",
+  "theme_color": "#0e2240",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
